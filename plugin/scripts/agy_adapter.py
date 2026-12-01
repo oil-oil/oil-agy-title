@@ -29,6 +29,14 @@ class ModelSkipped(BackendError):
         self.status = status
 
 
+DEFAULT_MODEL = "gemini-4-hydrogen-low"
+FALLBACK_MODELS = (
+    "gemini-4-hydrogen-low",
+    "gemini-4-carbon-low",
+    "gemini-4-neon-low",
+    "gemini-3.8-flash-low",
+)
+
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -64,6 +72,60 @@ def find_agy(explicit: str | None = None) -> str:
         if candidate and Path(candidate).is_file() and os.access(candidate, os.X_OK):
             return str(candidate)
     raise BackendError("未找到 agy CLI；请确认已安装 agy 或通过 configure --agy-bin 指定路径")
+
+
+def parse_agy_models(output: str) -> list[str]:
+    models: list[str] = []
+    seen: set[str] = set()
+    for raw_line in (output or "").replace("\r", "\n").splitlines():
+        line = raw_line.strip()
+        match = re.match(r"^([a-z0-9][a-z0-9._-]*)\s+\S", line)
+        if not match:
+            continue
+        model_id = match.group(1)
+        if model_id not in seen:
+            seen.add(model_id)
+            models.append(model_id)
+    return models
+
+
+def list_agy_models(binary: str, timeout: float = 10.0) -> list[str]:
+    try:
+        proc = subprocess.run(
+            [binary, "models"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=_worker_env(),
+            timeout=max(2.0, timeout),
+        )
+    except Exception:
+        return []
+    if proc.returncode != 0:
+        return []
+    return parse_agy_models(f"{proc.stdout or ''}\n{proc.stderr or ''}")
+
+
+def _pick_fallback_model(binary: str, failed_model: str, timeout: float = 10.0) -> str | None:
+    available = [m for m in list_agy_models(binary, timeout=timeout) if m != failed_model]
+    if not available:
+        return None
+    avail_set = set(available)
+    for preferred in FALLBACK_MODELS:
+        if preferred in avail_set:
+            return preferred
+    for m in available:
+        if m.startswith("gemini-") and m.endswith("-low"):
+            return m
+    for m in available:
+        if m.startswith("gemini-"):
+            return m
+    return None
+
+
+def _is_unrecognized_model_error(message: str) -> bool:
+    lower = (message or "").lower()
+    return "invalid model selection" in lower or "not recognized as a known model" in lower
 
 
 def _pbtxt_escape(value: str) -> str:
@@ -507,8 +569,22 @@ def _generate_once(root: Path, conversation_id: str, config: dict, context: dict
         before_model()
     if remaining <= 0:
         raise BackendError("状态复核已耗尽本次模型时间预算")
+    deadline = time.monotonic() + remaining
     policy_path = plugin_root / "prompts" / "naming.md"
-    result, usage = _call_agy_model(root, conversation_id, config, context, policy_path, remaining)
+    try:
+        result, usage = _call_agy_model(root, conversation_id, config, context, policy_path, remaining)
+    except BackendError as exc:
+        rem = deadline - time.monotonic()
+        if config.get("model") != DEFAULT_MODEL or not _is_unrecognized_model_error(str(exc)) or rem <= 4:
+            raise
+        binary = find_agy(config.get("agy_bin"))
+        fallback = _pick_fallback_model(binary, str(config["model"]), timeout=min(10.0, rem - 2))
+        rem = deadline - time.monotonic()
+        if not fallback or rem <= 2:
+            raise
+        result, usage = _call_agy_model(
+            root, conversation_id, {**config, "model": fallback}, context, policy_path, rem,
+        )
     return normalize_project_prefix(result, context), usage
 
 

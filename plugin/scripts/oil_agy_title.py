@@ -23,6 +23,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from agy_adapter import (
     AntigravityBackend,
     BackendError,
+    DEFAULT_MODEL,
     ModelSkipped,
     app_data_dir,
     find_agy,
@@ -34,7 +35,7 @@ from usage_ledger import usage_report
 PLUGIN_ROOT = SCRIPT_DIR.parent
 DEFAULTS = {
     "enabled": True,
-    "model": "gemini-3.8-flash-low",
+    "model": DEFAULT_MODEL,
     "agy_bin": None,
     "recent_turns": 5,
     "max_context_chars": 14000,

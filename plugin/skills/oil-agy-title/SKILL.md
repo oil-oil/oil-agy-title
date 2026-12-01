@@ -35,9 +35,9 @@ metadata:
 - 暂停 / 恢复全局自动命名：
   `python3 <入口> pause`
   `python3 <入口> resume`
-- 切换内置命名模型（默认 `gemini-3.8-flash-low`，复用本机 Antigravity 登录，无需额外配置；如需更偏重准确度可换 `gemini-4-argon-low`）：
-  `python3 <入口> configure --model gemini-4-argon-low`
-  `python3 <入口> configure --model gemini-3.8-flash-low`
+- 切换内置命名模型（默认 `gemini-4-hydrogen-low`，复用本机 Antigravity 登录，无需额外配置；如需更偏重准确度可换 `gemini-4-neon-low`）：
+  `python3 <入口> configure --model gemini-4-neon-low`
+  `python3 <入口> configure --model gemini-4-hydrogen-low`
 
 ## 执行边界与返回状态
 
