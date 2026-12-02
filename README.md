@@ -88,7 +88,7 @@ cp -R oil-agy-title/plugin ~/.gemini/config/plugins/oil-agy-title
 - 「固定当前对话的标题」 / 「解锁当前对话标题」
 - 「暂停自动命名」 / 「恢复自动命名」
 - 「查看自动命名模型用量」
-- 「把命名模型换成 `gemini-4-argon-low`」或切回 `gemini-3.8-flash-low`
+- 「把命名模型换成 `gemini-4-carbon-low`」或切回 `gemini-4-hydrogen-low`
 
 也可以直接在终端运行 Skill 内的入口脚本（路径随实际安装位置变化）：
 
@@ -108,7 +108,7 @@ python3 "$RUN" resume              # 全局恢复
 
 ## 默认模型说明
 
-默认使用 **`agy` 内置的 `gemini-3.8-flash-low`**，直接复用现有 Antigravity 账号登录，消耗账号内模型额度，无需配置任何外部密钥。在 macOS 实测中，单回合耗时约 **11 秒**，`thinking_tokens=0`，提示词缓存命中率约 80%，在内置模型里速度最快且准确度稳定；如果更在意复杂任务的提炼准确度、能接受约 20 秒延迟，可切换到 `gemini-4-argon-low`。
+默认使用 **`agy` 内置的 `gemini-4-hydrogen-low`**（对应 Gemini 4 Hydrogen，Thinking effort 为 Low），直接复用现有 Antigravity 账号登录，消耗账号内模型额度，无需配置任何外部密钥。如需切换其他内置模型，可先运行 `agy models` 查看当前账号可用列表（如 `gemini-4-carbon-low`、`gemini-4-neon-low`），再通过 `configure --model <模型ID>` 切换。
 
 ## 测试与排查
 

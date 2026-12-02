@@ -34,7 +34,7 @@ from usage_ledger import usage_report
 PLUGIN_ROOT = SCRIPT_DIR.parent
 DEFAULTS = {
     "enabled": True,
-    "model": "gemini-3.8-flash-low",
+    "model": "gemini-4-hydrogen-low",
     "agy_bin": None,
     "recent_turns": 5,
     "max_context_chars": 14000,

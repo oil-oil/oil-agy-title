@@ -4,7 +4,7 @@ description: 管理 Antigravity 桌面端会话的后台自动命名：检查运
 license: MIT
 compatibility: Antigravity 桌面端专用；需要 Python 3.9+ 与已登录的 agy CLI。macOS 已实测；Linux 仅代码兼容未实测桌面端；Windows 暂不支持当前 POSIX hooks.json 入口。
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # oil-agy-title
@@ -35,9 +35,9 @@ metadata:
 - 暂停 / 恢复全局自动命名：
   `python3 <入口> pause`
   `python3 <入口> resume`
-- 切换内置命名模型（默认 `gemini-3.8-flash-low`，复用本机 Antigravity 登录，无需额外配置；如需更偏重准确度可换 `gemini-4-argon-low`）：
-  `python3 <入口> configure --model gemini-4-argon-low`
-  `python3 <入口> configure --model gemini-3.8-flash-low`
+- 切换内置命名模型（默认 `gemini-4-hydrogen-low`，即 Gemini 4 Hydrogen 的 Low thinking effort，复用本机 Antigravity 登录，无需额外配置；可通过 `agy models` 查看当前可用内置模型，例如切换为 `gemini-4-carbon-low`）：
+  `python3 <入口> configure --model gemini-4-carbon-low`
+  `python3 <入口> configure --model gemini-4-hydrogen-low`
 
 ## 执行边界与返回状态
 

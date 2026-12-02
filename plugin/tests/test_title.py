@@ -199,17 +199,19 @@ class OilAgyTitleTests(unittest.TestCase):
             root = Path(tmp)
             (root / "config.json").write_text(json.dumps({"custom_flag": "keep_me"}), encoding="utf-8")
             env = {**os.environ, "OIL_AGY_TITLE_DATA": str(root)}
-            p1 = subprocess.run([sys.executable, str(run_py), "configure", "--model", "gemini-4-argon-low"],
+            self.assertEqual(oil_agy_title.DEFAULTS["model"], "gemini-4-hydrogen-low")
+            self.assertEqual(oil_agy_title.load_config(root)["model"], "gemini-4-hydrogen-low")
+            p1 = subprocess.run([sys.executable, str(run_py), "configure", "--model", "gemini-4-carbon-low"],
                                 capture_output=True, text=True, encoding="utf-8", env=env, check=True)
             cfg = json.loads(p1.stdout)
-            self.assertEqual(cfg["model"], "gemini-4-argon-low")
+            self.assertEqual(cfg["model"], "gemini-4-carbon-low")
             self.assertEqual(cfg["custom_flag"], "keep_me")
             p2 = subprocess.run([sys.executable, str(run_py), "pause"],
                                 capture_output=True, text=True, encoding="utf-8", env=env, check=True)
             self.assertFalse(json.loads(p2.stdout)["enabled"])
             p3 = subprocess.run([sys.executable, str(run_py), "status"],
                                 capture_output=True, text=True, encoding="utf-8", env=env, check=True)
-            self.assertEqual(json.loads(p3.stdout)["config"]["model"], "gemini-4-argon-low")
+            self.assertEqual(json.loads(p3.stdout)["config"]["model"], "gemini-4-carbon-low")
 
 
 if __name__ == "__main__":
