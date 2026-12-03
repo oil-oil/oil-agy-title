@@ -88,7 +88,7 @@ cp -R oil-agy-title/plugin ~/.gemini/config/plugins/oil-agy-title
 - 「固定当前对话的标题」 / 「解锁当前对话标题」
 - 「暂停自动命名」 / 「恢复自动命名」
 - 「查看自动命名模型用量」
-- 「把命名模型换成 `gemini-4-neon-low`」或切回 `gemini-4-hydrogen-low`
+- 「把命名模型换成 `gemini-4-carbon-low`」或切回 `gemini-4-hydrogen-low`
 
 也可以直接在终端运行 Skill 内的入口脚本（路径随实际安装位置变化）：
 
@@ -108,7 +108,7 @@ python3 "$RUN" resume              # 全局恢复
 
 ## 默认模型说明
 
-默认使用 **`agy` 内置的 `gemini-4-hydrogen-low`**，直接复用现有 Antigravity 账号登录，消耗账号内模型额度，无需配置任何外部密钥。当客户端模型目录更新导致默认模型暂不可识别时，会自动从 `agy models` 中按轻量级 Gemini 候选列表回退；如果更在意复杂任务的提炼准确度，也可通过 `configure --model` 切换到 `gemini-4-neon-low` 等模型。
+默认使用 **`agy` 内置的 `gemini-4-hydrogen-low`**（对应 Gemini 4 Hydrogen，Thinking effort 为 Low），直接复用现有 Antigravity 账号登录，消耗账号内模型额度，无需配置任何外部密钥。当客户端模型目录更新导致默认模型暂不可识别时，会自动从 `agy models` 中按轻量级 Gemini 候选列表回退；如需手动切换其他内置模型，可先运行 `agy models` 查看当前账号可用列表（如 `gemini-4-carbon-low`、`gemini-4-neon-low`），再通过 `configure --model <模型ID>` 切换。
 
 ## 测试与排查
 
@@ -129,7 +129,7 @@ python3 -m unittest discover -s plugin/tests -v
 - **数据去向与隐私**：命名时仅提取最近 5 轮用户需求与最终回复摘录，通过本机已登录的 `agy` CLI 发送至 Antigravity 模型服务，不向任何第三方服务发送数据；本地数据目录仅记录状态、候选标题、简短理由与 token 统计，不保存完整对话原文。
 - **后台生效时机**：实测当前 Antigravity 桌面版执行 `Stop` Hook 时未向 Hook 进程注入 `ANTIGRAVITY_LS_ADDRESS`，后台自动触发走 `.pbtxt` 原子写入兜底；桌面端重载或刷新会话状态后会同步到侧边栏与索引。在对话内通过 Skill 执行 `rename --apply` 时走官方 `UpdateConversation` 接口，可立即热刷新。
 - **历史会话不批量改动**：只对安装后产生新对话轮次的会话生效，不会主动扫描和重命名旧历史。
-- **兼容范围**：仅适用于 **Antigravity 桌面端**。macOS（Python 3.9 与 3.14）已通过单元测试与真实会话验证；Linux 仅代码兼容、桌面端未实测；Windows 暂不支持当前 POSIX Shell 写法的 `hooks.json`。离线环境可查看状态和暂停，生成新标题需要联网。
+- **兼容范围**：仅适用于 **Antigravity 桌面端**。macOS（Python 3.9 与 3.14）和 Windows 11（Python 3.9.12，含 `Stop` Hook 与实际会话验证）已通过测试；Linux 仅代码兼容、桌面端未实测。Windows 终端手动调用 `run.py` 时，若 `python3` 指向 Microsoft Store 占位程序，请使用 `python` 或 `py -3`。离线环境可查看状态和暂停，生成新标题需要联网。
 
 ## 许可证
 
