@@ -258,6 +258,63 @@ class OilAgyTitleTests(unittest.TestCase):
                                 capture_output=True, text=True, encoding="utf-8", env=env, check=True)
             self.assertEqual(json.loads(p3.stdout)["config"]["model"], "gemini-4-carbon-low")
 
+    def test_parse_agy_models_and_default_model_fallback(self):
+        self.assertEqual(oil_agy_title.DEFAULTS["model"], "gemini-4-hydrogen-low")
+        sample = (
+            "\r⠋ Fetching available models...\r⠙ Fetching available models...\r"
+            "gemini-4-neon-high             Gemini 4 Neon (High)\n"
+            "gemini-4-carbon-low            Gemini 4 Carbon (Low)\n"
+            "claude-sonnet-5-5-low          Claude Sonnet 5.5 (Low)\n"
+        )
+        self.assertEqual(
+            agy_adapter.parse_agy_models(sample),
+            ["gemini-4-neon-high", "gemini-4-carbon-low", "claude-sonnet-5-5-low"],
+        )
+
+        orig_call = agy_adapter._call_agy_model
+        orig_find = agy_adapter.find_agy
+        orig_list = agy_adapter.list_agy_models
+        calls = []
+
+        def fake_call(root, cid, cfg, ctx, policy_path, remaining):
+            calls.append(cfg["model"])
+            if cfg["model"] in (agy_adapter.DEFAULT_MODEL, "custom-missing-model"):
+                raise agy_adapter.BackendError(
+                    f'独立命名模型失败：invalid model selection (--model "{cfg["model"]}")'
+                )
+            return {"action": "rename", "title": "🧩 自动命名｜模型回退", "reason": "ok"}, {"total_tokens": 10}
+
+        agy_adapter._call_agy_model = fake_call
+        agy_adapter.find_agy = lambda explicit=None: "/usr/local/bin/agy"
+        agy_adapter.list_agy_models = lambda binary, timeout=10.0: ["gemini-4-neon-high", "gemini-4-carbon-low"]
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                plugin_root = Path(__file__).resolve().parents[1]
+                res, _ = agy_adapter.generate_title(
+                    Path(tmp),
+                    "cid-1",
+                    {"model": agy_adapter.DEFAULT_MODEL, "model_timeout_seconds": 30},
+                    {"current_title": "", "original_goal": "fix model", "recent_turns": []},
+                    plugin_root,
+                )
+                self.assertEqual(calls, [agy_adapter.DEFAULT_MODEL, "gemini-4-carbon-low"])
+                self.assertEqual(res["title"], "🧩 自动命名｜模型回退")
+
+                calls.clear()
+                with self.assertRaises(agy_adapter.BackendError):
+                    agy_adapter.generate_title(
+                        Path(tmp),
+                        "cid-2",
+                        {"model": "custom-missing-model", "model_timeout_seconds": 30},
+                        {"current_title": "", "original_goal": "fix model", "recent_turns": []},
+                        plugin_root,
+                    )
+                self.assertEqual(calls, ["custom-missing-model"])
+        finally:
+            agy_adapter._call_agy_model = orig_call
+            agy_adapter.find_agy = orig_find
+            agy_adapter.list_agy_models = orig_list
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -108,7 +108,7 @@ python3 "$RUN" resume              # 全局恢复
 
 ## 默认模型说明
 
-默认使用 **`agy` 内置的 `gemini-4-hydrogen-low`**（对应 Gemini 4 Hydrogen，Thinking effort 为 Low），直接复用现有 Antigravity 账号登录，消耗账号内模型额度，无需配置任何外部密钥。如需切换其他内置模型，可先运行 `agy models` 查看当前账号可用列表（如 `gemini-4-carbon-low`、`gemini-4-neon-low`），再通过 `configure --model <模型ID>` 切换。
+默认使用 **`agy` 内置的 `gemini-4-hydrogen-low`**（对应 Gemini 4 Hydrogen，Thinking effort 为 Low），直接复用现有 Antigravity 账号登录，消耗账号内模型额度，无需配置任何外部密钥。当客户端模型目录更新导致默认模型暂不可识别时，会自动从 `agy models` 中按轻量级 Gemini 候选列表回退；如需手动切换其他内置模型，可先运行 `agy models` 查看当前账号可用列表（如 `gemini-4-carbon-low`、`gemini-4-neon-low`），再通过 `configure --model <模型ID>` 切换。
 
 ## 测试与排查
 
