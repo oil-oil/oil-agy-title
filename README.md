@@ -134,3 +134,9 @@ python3 -m unittest discover -s plugin/tests -v
 ## 许可证
 
 [MIT](LICENSE)
+## 延伸阅读
+
+关于 Antigravity 的上手流程与日常工作流记录，见 [Oil Book](https://book.oiloil.org/?utm_source=github&utm_medium=referral&utm_campaign=oil-agy-title-readme)：
+
+- [《从 0 到 1 上手 Antigravity》](https://book.oiloil.org/articles/antigravity-from-scratch?utm_source=github&utm_medium=referral&utm_campaign=oil-agy-title-readme)
+- [《Gemini 4 系列与 Antigravity 使用心得》](https://book.oiloil.org/blog/gemini-4-and-antigravity?utm_source=github&utm_medium=referral&utm_campaign=oil-agy-title-readme)
