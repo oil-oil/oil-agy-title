@@ -499,6 +499,8 @@ def _extract_json_object(text: str) -> dict:
 def _worker_env() -> dict[str, str]:
     env = os.environ.copy()
     env["OIL_AGY_TITLE_WORKER"] = "1"
+    # 禁用子进程内的 OpenViking 记忆注入与会话捕获，避免标题生成提示词污染全局记忆。
+    env["OPENVIKING_MEMORY_ENABLED"] = "0"
     # 隔离宿主 Antigravity Desktop 运行态变量，避免子进程误写宿主上下文或递归触发。
     for key in (
         "ANTIGRAVITY_CONVERSATION_ID",
